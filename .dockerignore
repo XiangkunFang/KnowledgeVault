@@ -1,0 +1,10 @@
+# build context 现在是 MCP-Service/ 根目录 —— 把凭证和无关服务挡在外面
+config/
+.git/
+**/.env
+**/__pycache__/
+**/*.pyc
+gcal-mcp/
+*.md
+**/.venv/
+obsidian-mcp/oauth.db*

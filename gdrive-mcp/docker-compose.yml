@@ -7,13 +7,14 @@ version: '3.8'
 services:
   gdrive-mcp:
     build:
-      context: .
-      dockerfile: Dockerfile
+      # context 上移一层，才能把共享的 lib/ 纳入构建
+      context: ..
+      dockerfile: gdrive-mcp/Dockerfile
     container_name: gdrive-mcp-server
     restart: on-failure
     
     ports:
-      - "8010:8000"
+      - "127.0.0.1:8010:8000"
     
     volumes:
       # 挂载项目根目录下的共享凭证子目录（见 /config/README.md）

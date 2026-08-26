@@ -1,0 +1,15 @@
+# MCP SDK —— 本服务建在 2.x 上（FastMCP 已更名为 MCPServer）
+# 注意 gdrive-mcp 用的是 1.x 低层 Server API，两者互不影响（各自独立容器）
+mcp>=2.1,<3
+
+# Google API
+google-api-python-client>=2.100.0
+google-auth-httplib2>=0.1.0
+google-auth-oauthlib>=1.0.0
+
+# HTTP 传输
+uvicorn>=0.24.0
+starlette>=0.32.0
+
+# OAuth 登录口令哈希
+bcrypt>=4.0.0

@@ -22,14 +22,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
+# 注意：build context 是 MCP-Service/（见 docker-compose.yml），以便 COPY 共享的 lib/
 # 复制依赖文件
-COPY requirements.txt .
+COPY gdrive-mcp/requirements.txt .
 
 # 安装 Python 依赖
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 复制应用代码
-COPY gdrive_mcp_server.py .
+# 复制应用代码 + 共享库
+COPY gdrive-mcp/gdrive_mcp_server.py .
+COPY lib/ ./lib/
 
 # 创建配置目录
 RUN mkdir -p /config

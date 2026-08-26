@@ -1,0 +1,50 @@
+# ===========================================
+# Obsidian Vault MCP Server
+# 宿主机端口 8030（gdrive-mcp 8010 / obsidian-gdrive-sync 8015 / gcal-mcp 8020 已占用）
+# 只绑 127.0.0.1，公网入口由 nginx + HTTPS 提供（见 ../config/nginx/mcp-obsidian.conf）
+# ===========================================
+
+services:
+  obsidian-mcp:
+    build:
+      # context 上移一层，才能把共享的 lib/ 纳入构建
+      context: ..
+      dockerfile: obsidian-mcp/Dockerfile
+    container_name: obsidian-mcp-server
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8030:8000"
+
+    volumes:
+      # 与 gdrive-mcp 共用同一份 Drive 凭证（token 刷新要写回，故不能 :ro）
+      - ../config/gdrive:/config
+      # OAuth 客户端注册与 token —— 必须持久化，否则容器重启后 claude.ai 要重新授权
+      - obsidian_mcp_data:/data
+      # 口令哈希走文件而非环境变量：compose 会对 env_file 里的 $ 做插值，
+      # 而 bcrypt 哈希必然含 $，用环境变量传会被静默截断。
+      - ./secrets:/secrets:ro
+
+    env_file:
+      - .env
+    environment:
+      - GDRIVE_CREDS_DIR=/config
+      - OAUTH_DB_PATH=/data/oauth.db
+      - OAUTH_PASSPHRASE_HASH_FILE=/secrets/passphrase.hash
+      - PORT=8000
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  obsidian_mcp_data:

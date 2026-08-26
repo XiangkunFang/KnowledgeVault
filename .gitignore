@@ -8,3 +8,18 @@ gdrive-mcp/config/
 gdrive-mcp/client_secret_*.json
 **/credentials.json
 **/gcp-oauth.keys.json
+
+# 各服务的 .env（含 API 密钥 / OAuth 签名密钥）
+**/.env
+
+# 口令哈希
+obsidian-mcp/secrets/
+
+# Python 虚拟环境与字节码
+**/.venv/
+**/__pycache__/
+*.pyc
+
+# OAuth 状态库（本地调试时会生成；容器里在具名卷内）
+**/oauth.db
+**/oauth.db-*
