@@ -104,6 +104,11 @@ curl -s http://127.0.0.1:8030/health     # auth 应为 "oauth"
 
 `.env` 里的 `PUBLIC_BASE_URL` 必须与 claude.ai 里填的 URL 同源。
 
+**没配 OAuth 时 HTTP 模式会拒绝启动**,而不是带着警告跑。这些工具对 vault 有完整读写删权限,
+一旦前面挂了反向代理,「忘了设口令」就等于把整个知识库连同 `Account & Key/` 里的私钥公开到互联网。
+让它起不来（表现为 502）比让它裸奔安全得多。真要无鉴权本地调试,显式设 `ALLOW_NO_AUTH=1`。
+stdio 模式不受此限制 —— 它是本地进程,没有网络暴露面。
+
 ### 3. DNS + 证书 + nginx
 
 ```bash

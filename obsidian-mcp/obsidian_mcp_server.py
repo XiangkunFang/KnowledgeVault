@@ -464,12 +464,30 @@ if OAUTH_ENABLED:
 # ============================ 入口 ============================
 
 def build_http_app():
-    """Streamable HTTP 应用。OAuth 路由和 /login 由 SDK 与上面的 custom_route 一起挂上。"""
+    """Streamable HTTP 应用。OAuth 路由和 /login 由 SDK 与上面的 custom_route 一起挂上。
+
+    没配 OAuth 就直接拒绝启动，而不是打个警告继续跑。这些工具对 vault 有完整的
+    读写删权限，一旦前面挂上反向代理，"忘了设口令" 就等于把整个知识库连同
+    Account & Key/ 里的私钥公开到互联网上。让它起不来，比让它带着警告跑要安全得多。
+    真要无鉴权本地调试，显式设 ALLOW_NO_AUTH=1。
+    """
     if not OAUTH_ENABLED:
-        logger.warning(
-            "⚠️  OAuth 未启用（缺 PUBLIC_BASE_URL 或 OAUTH_PASSPHRASE_HASH）—— "
-            "端点将无鉴权对外提供 vault 的完整读写删权限。仅限本机调试使用。"
-        )
+        if os.getenv("ALLOW_NO_AUTH", "").strip() not in ("1", "true", "yes"):
+            missing = []
+            if not PUBLIC_BASE_URL:
+                missing.append("PUBLIC_BASE_URL")
+            if not _PASS_HASH:
+                missing.append("口令哈希（secrets/passphrase.hash 或 OAUTH_PASSPHRASE_HASH）")
+            raise SystemExit(
+                "拒绝以无鉴权方式启动 HTTP 服务：缺少 " + "、".join(missing) + "。\n"
+                "这些工具能读写和删除整个 vault。设置方式：\n"
+                "  mkdir -p secrets && python3 - > secrets/passphrase.hash <<'PY'\n"
+                "  import bcrypt, getpass\n"
+                "  print(bcrypt.hashpw(getpass.getpass('口令: ').encode(), bcrypt.gensalt()).decode())\n"
+                "  PY\n"
+                "确实要无鉴权本地调试则设 ALLOW_NO_AUTH=1。"
+            )
+        logger.warning("⚠️  ALLOW_NO_AUTH=1 —— 无鉴权提供 vault 完整读写删权限，切勿对公网暴露。")
     return mcp.streamable_http_app()
 
 
