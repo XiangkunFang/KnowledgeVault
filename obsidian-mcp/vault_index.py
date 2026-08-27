@@ -310,7 +310,11 @@ class VaultIndex:
     def _apply_content(note: Note, text: str) -> None:
         note.content = text
         if is_note_path(note.path):
-            note.tags = parse_frontmatter_tags(text) + parse_inline_tags(text)
+            # 去重：同一个标签常常在 frontmatter 的 tags: 和正文末尾的 #tag 里各写一遍，
+            # 直接拼接会让该笔记在 find_by_tag 里出现两次、list_tags 的篇数也虚高。
+            note.tags = list(dict.fromkeys(
+                parse_frontmatter_tags(text) + parse_inline_tags(text)
+            ))
             note.links = parse_wikilinks(text)
 
     async def ensure_all_notes_loaded(self) -> None:
@@ -354,10 +358,11 @@ class VaultIndex:
         return sorted(out)
 
     def all_tags(self) -> dict[str, list[str]]:
-        tags: dict[str, list[str]] = {}
+        """标签 -> 笔记路径。用 set 收集，同一篇不会因为标签写了两处而被算两次。"""
+        tags: dict[str, set[str]] = {}
         for path, note in self.notes.items():
             for t in note.tags:
-                tags.setdefault(t, []).append(path)
+                tags.setdefault(t, set()).add(path)
         return {k: sorted(v) for k, v in sorted(tags.items())}
 
     def search(self, query: str, *, in_content: bool = True, in_title: bool = True,
