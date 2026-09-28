@@ -13,7 +13,7 @@ services:
     restart: on-failure
 
     ports:
-      - "8020:8000"
+      - "127.0.0.1:8020:8000"
 
     volumes:
       # 挂载项目根目录下的共享凭证子目录（见 /config/README.md）
