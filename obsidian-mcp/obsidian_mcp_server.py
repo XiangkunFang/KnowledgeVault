@@ -109,8 +109,9 @@ def _insert_under_heading(content: str, heading: str, addition: str) -> str:
 async def _lifespan(_server):
     if not drive.authenticate():
         raise RuntimeError(
-            "Google Drive 认证失败。请先在 MCP-Service/gdrive-mcp 下跑一次 "
-            "`python gdrive_mcp_server.py auth`，或确认 GDRIVE_CREDS_DIR 指向有效凭证。"
+            "Google Drive 认证失败。请在 MCP-Service 下跑 "
+            "`GDRIVE_CREDS_DIR=config/gdrive python -c \"from lib.gdrive_client import GoogleDriveClient as C; C().run_auth_flow()\"`，"
+            "或确认 GDRIVE_CREDS_DIR 指向有效凭证。"
         )
     logger.info("vault 根目录: %s", drive.root_folder_id or "(整个 Drive)")
 

@@ -81,7 +81,7 @@ class GoogleDriveClient:
                     creds = None
 
             if not creds:
-                logger.error("凭证无效，请先运行 'python gdrive_mcp_server.py auth' 进行认证")
+                logger.error("凭证无效，请先调用 GoogleDriveClient().run_auth_flow() 进行认证")
                 return False
 
             # 保存刷新后的凭证

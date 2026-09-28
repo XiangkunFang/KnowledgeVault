@@ -10,7 +10,7 @@
 | `stdio` | 本机 Claude Code / Claude Desktop | 不需要（本地进程） |
 | `streamable-http` | claude.ai 网页与手机 App 的自定义连接器 | OAuth 2.1（自建授权服务器） |
 
-与同仓库的 `gdrive-mcp` 共用 `lib/gdrive_client.py` 和 `config/gdrive/` 里的同一份 Drive 凭证；
+使用同仓库的 `lib/gdrive_client.py` 和 `config/gdrive/` 里的 Drive 凭证；
 与 `ObsidianPlugin`（iPhone 端同步服务，:8015）指向同一个 Drive 文件夹。
 
 ---
@@ -76,8 +76,8 @@ claude mcp add obsidian-vault --scope user -- "$PWD/run-stdio.sh"
 claude mcp list               # 应显示 ✔ Connected
 ```
 
-Drive 凭证沿用 `../config/gdrive/`。若尚未认证，先在 `../gdrive-mcp/` 下跑
-`python gdrive_mcp_server.py auth`。
+Drive 凭证沿用 `../config/gdrive/`。若尚未认证，在本目录下跑
+`cd .. && GDRIVE_CREDS_DIR=config/gdrive python -c "from lib.gdrive_client import GoogleDriveClient as C; C().run_auth_flow()"`。
 
 ---
 
@@ -161,7 +161,6 @@ MCP SDK 负责协议层：元数据端点、动态注册、PKCE S256 校验、re
 
 | 服务 | 宿主机端口 |
 |---|---|
-| gdrive-mcp | 8010 |
 | obsidian-gdrive-sync（ObsidianPlugin） | 8015 |
 | gcal-mcp | 8020 |
 | **obsidian-mcp** | **8030** |
